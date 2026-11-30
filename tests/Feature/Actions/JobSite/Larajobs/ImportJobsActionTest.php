@@ -3,10 +3,10 @@
 use App\Actions\JobSite\Larajobs\Feed\GetJobsAction;
 use App\Actions\JobSite\Larajobs\ImportJobsAction;
 use App\Enums\UserEnum;
+use App\Models\Job;
 use App\Models\User;
 use Mockery\MockInterface;
 use SimplePie\Item;
-use SimplePie\SimplePie;
 
 describe('Larajobs - ImportJobsAction tests', function () {
     it('imports jobs from Larajobs API', function () {
@@ -18,14 +18,19 @@ describe('Larajobs - ImportJobsAction tests', function () {
         $list = [];
 
         foreach ($jobs as $job) {
-            $list[] = new Item(
-                new SimplePie,
-                [
-                    'title' => $job['get_title'],
-                    'id' => $job['get_id'],
-                    'data' => $job['data'],
-                ]
-            );
+            // The feed parser nests every value as [0]['data']
+            $fields = collect($job['data']['child']['https://larajobs.com'])
+                ->map(fn (array $field) => [$field])
+                ->all();
+
+            $item = Mockery::mock(Item::class);
+            $item->data = ['child' => ['https://larajobs.com' => $fields]];
+            $item->shouldReceive('get_id')->andReturn($job['get_id']);
+            $item->shouldReceive('get_title')->andReturn($job['get_title']);
+            $item->shouldReceive('get_date')->andReturn($job['get_date']);
+            $item->shouldReceive('get_link')->andReturn($job['get_id']);
+
+            $list[] = $item;
         }
 
         $getJobsMock = mock(GetJobsAction::class, function (MockInterface $mock) use ($list) {
@@ -40,8 +45,7 @@ describe('Larajobs - ImportJobsAction tests', function () {
         $result = resolve(ImportJobsAction::class)->execute($user);
 
         // Assert
-        expect($result)
-            ->toBeNumeric()
-            ->toBeGreaterThanOrEqual(0);
-    })->skip();
+        expect($result)->toBe(2)
+            ->and(Job::where('user_id', $user->id)->whereIn('job_id', ['12345', '67890'])->count())->toBe(2);
+    });
 });
