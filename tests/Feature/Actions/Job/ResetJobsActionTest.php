@@ -11,10 +11,10 @@ use function Pest\Laravel\assertDatabaseHas;
 use function Pest\Laravel\assertDatabaseMissing;
 
 describe('ResetJobsAction tests', function () {
-    it('asserts that true is true', function () {
+    it('deletes the user\'s jobs and clears the reset flag', function () {
         // Arrange
         $user = User::factory()->create();
-        $userProfle = UserProfile::factory()->create(['user_id' => $user->id]);
+        $userProfle = UserProfile::factory()->create(['user_id' => $user->id, 'reset_jobs' => true]);
 
         $user->profile = $userProfle;
 
@@ -31,7 +31,7 @@ describe('ResetJobsAction tests', function () {
         resolve(ResetJobsAction::class)->execute($user);
 
         // Assert
-        assertDatabaseMissing('jobs', ['user_id' => $user->id]);
+        assertDatabaseMissing('job_roles', ['user_id' => $user->id]);
         assertDatabaseHas('user_profiles', ['user_id' => $user->id, 'reset_jobs' => false]);
     });
 });
