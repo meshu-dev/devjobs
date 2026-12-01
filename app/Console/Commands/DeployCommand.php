@@ -61,7 +61,7 @@ class DeployCommand extends Command
         $this->components->info("Switching to {$tag}");
         $this->git('checkout', $tag);
 
-        foreach (['optimize:clear', 'optimize', 'octane:restart'] as $command) {
+        foreach (['optimize:clear', 'optimize', 'octane:reload'] as $command) {
             $this->components->info("Running {$command}");
             $this->artisan($command);
         }
