@@ -22,7 +22,7 @@ describe('DeployCommand tests', function () {
         Process::assertRan(['git', 'fetch', '--tags']);
         Process::assertRan(['git', 'checkout', 'v4.0.0']);
 
-        foreach (['optimize:clear', 'optimize', 'octane:restart'] as $command) {
+        foreach (['optimize:clear', 'optimize', 'octane:reload'] as $command) {
             Process::assertRan(fn (PendingProcess $process) => in_array($command, $process->command, true));
         }
     });
