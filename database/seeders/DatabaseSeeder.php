@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
 
         if (! App::environment('production')) {
             $this->call(JobSeeder::class);
+            $this->call(DemoJobSeeder::class);
             $this->call(SystemLogSeeder::class);
         }
     }
