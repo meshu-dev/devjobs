@@ -12,6 +12,7 @@
         "concurrently": "^10.0.7",
         "daisyui": "^5.5.18",
         "laravel-vite-plugin": "^3.2.1",
+        "playwright": "~1.61.1",
         "tailwindcss": "^4.1.18",
         "vite": "^8.3.8"
     }

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Vite;
 use Tests\FeatureTestCase;
 use Tests\TestCase;
 
@@ -14,8 +15,11 @@ use Tests\TestCase;
 |
 */
 
-uses(FeatureTestCase::class)->in('Feature', '../resources/views');
+uses(FeatureTestCase::class)->in('Feature', 'Browser', '../resources/views');
 uses(TestCase::class)->in('Unit');
+
+// Browser tests load the built assets (npm run build), not a Vite dev server that may or may not be running
+uses()->beforeEach(fn () => Vite::useHotFile(storage_path('framework/testing/hot')))->in('Browser');
 
 /*
 |--------------------------------------------------------------------------
