@@ -21,7 +21,7 @@ class DeployCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Fetch the git tags, switch to one and refresh the app caches and Octane';
+    protected $description = 'Fetch the git tags, switch to one, install the dependencies, build the frontend, run the migrations and refresh the app caches and Octane';
 
     /**
      * Execute the console command.
@@ -61,9 +61,15 @@ class DeployCommand extends Command
         $this->components->info("Switching to {$tag}");
         $this->git('checkout', $tag);
 
-        foreach (['optimize:clear', 'optimize', 'octane:reload', 'queue:restart'] as $command) {
-            $this->components->info("Running {$command}");
-            $this->artisan($command);
+        // The dev packages stay installed, as the seeders use factories, which need Faker
+        foreach ([['composer', 'install', '--no-interaction', '--prefer-dist', '--optimize-autoloader'], ['npm', 'ci'], ['npm', 'run', 'build']] as $command) {
+            $this->components->info('Running '.implode(' ', $command));
+            $this->shell(...$command);
+        }
+
+        foreach ([['optimize:clear'], ['migrate', '--force'], ['optimize'], ['octane:reload'], ['queue:restart']] as $arguments) {
+            $this->components->info('Running '.implode(' ', $arguments));
+            $this->shell(PHP_BINARY, 'artisan', ...[...$arguments, '--no-interaction']);
         }
 
         $this->components->info("Now on {$tag}");
@@ -83,11 +89,11 @@ class DeployCommand extends Command
         return Process::path(base_path())->run(['git', ...$arguments])->throw()->output();
     }
 
-    private function artisan(string $command): void
+    private function shell(string ...$command): void
     {
         Process::path(base_path())
             ->forever()
-            ->run([PHP_BINARY, 'artisan', $command, '--no-interaction'], fn (string $type, string $output) => $this->output->write($output))
+            ->run($command, fn (string $type, string $output) => $this->output->write($output))
             ->throw();
     }
 }
