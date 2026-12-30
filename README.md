@@ -1,3 +1,6 @@
+[![CI](https://github.com/meshu-dev/devjobs/actions/workflows/ci.yml/badge.svg)](https://github.com/meshu-dev/devjobs/actions)&nbsp;&nbsp;
+[![Deploy](https://github.com/meshu-dev/devjobs/actions/workflows/deploy.yml/badge.svg)](https://github.com/meshu-dev/devjobs/actions)
+
 A Laravel Livewire app to view and manage imported developer jobs.
 
 ## Setup
